@@ -87,7 +87,7 @@ function renderHome(){
   +(open?'<button class="primary" onclick="retryMistakes()">حلّي أخطائك بس ('+open+' سؤال)</button>':'')
   +'</div>'
   +'<button class="ghost" onclick="resetAll()">مسح التقدم وتجميع الأخطاء</button>'
-  +'<footer>تقدمك وأخطائك بيتحفظوا في المتصفح ده نفسه.<br>بالكيبورد: <b>A–E</b> أو <b>1–5</b> لاختيار الإجابة، <b>Enter</b> أو الأسهم للسؤال اللي بعده، <b>M</b> لتجميع الأخطاء، <b>Esc</b> للرئيسية.</footer>';
+  +'<footer>تقدمك وأخطائك بيتحفظوا في المتصفح ده نفسه.<br>بالكيبورد: <b>A–E</b> أو <b>1–5</b> لاختيار الإجابة، <b>Enter</b> أو سهم شمال للسؤال اللي بعده، سهم يمين أو <b>P</b> للسؤال اللي فات، <b>M</b> لتجميع الأخطاء، <b>Esc</b> للرئيسية.</footer>';
   window.scrollTo(0,0);
 }
 function setPref(k,v){prefs[k]=v;save(PKEY,prefs)}
@@ -131,8 +131,9 @@ function renderQuiz(){
   app.innerHTML='<div class="meta"><span>'+esc(session.label)+' · '+esc(q.lecture)+'</span><span>سؤال '+(session.pos+1)+' من '+session.order.length+'</span><span>صح '+sc.ok+' / '+sc.done+'</span></div>'
     +'<div class="bar"><i style="width:'+pct+'%"></i></div>'
     +'<div class="card"><div class="q en">'+stemHtml(q)+'</div>'+opts+fb+'</div>'
+    +(session.pos>0?'<button class="dark" onclick="prevQ()">السؤال اللي فات</button>':'')
     +'<button class="ghost" onclick="renderHome()">رجوع للرئيسية (تقدمك محفوظ)</button>'
-    +'<footer>كيبورد: <b>A–E</b> أو <b>1–5</b> للاختيار · <b>Enter</b> / الأسهم للي بعده · <b>Esc</b> للرئيسية</footer>';
+    +'<footer>كيبورد: <b>A–E</b> أو <b>1–5</b> للاختيار · <b>Enter</b> / سهم شمال للي بعده · سهم يمين / <b>P</b> للي فات · <b>Esc</b> للرئيسية</footer>';
   window.scrollTo(0,0);
 }
 function answer(oi){
@@ -147,6 +148,9 @@ function answer(oi){
     mistakes[id].mastered=true;save(MKEY,mistakes);
   }
   renderQuiz();
+}
+function prevQ(){
+  if(session.pos>0){session.pos--;save(SKEY,session);renderQuiz()}
 }
 function nextQ(){
   if(session.pos+1>=session.order.length){session.finished=true;save(SKEY,session);renderResults()}
@@ -209,9 +213,10 @@ document.addEventListener('keydown',function(e){
       if(k>='1'&&k<='5')di=Number(k)-1;
       else if(k>='a'&&k<='e')di=k.charCodeAt(0)-97;
       if(di>=0&&di<session.optOrder[id].length){e.preventDefault();answer(session.optOrder[id][di]);return}
-    }else if(k==='enter'||k===' '||k==='arrowleft'||k==='arrowright'||k==='arrowdown'){
+    }else if(k==='enter'||k===' '||k==='arrowleft'||k==='arrowdown'){
       e.preventDefault();nextQ();return;
     }
+    if(k==='arrowright'||k==='p'){e.preventDefault();prevQ();return}
     if(k==='escape'){e.preventDefault();renderHome();return}
   }else{
     if(k==='m'){e.preventDefault();renderMistakes()}
